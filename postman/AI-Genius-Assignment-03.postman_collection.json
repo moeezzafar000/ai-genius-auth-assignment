@@ -1,0 +1,99 @@
+{
+  "info": {
+    "name": "AI-Genius Assignment 03 - JWT RBAC Workflow",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000" },
+    { "key": "accessToken", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1 Login - Free User",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"email\": \"free@aigenius.com\",\n  \"password\": \"Free@123\"\n}" },
+        "url": { "raw": "{{baseUrl}}/api/auth/login", "host": ["{{baseUrl}}"], "path": ["api", "auth", "login"] }
+      },
+      "event": [{ "listen": "test", "script": { "exec": ["const json = pm.response.json();", "if (json.accessToken) pm.collectionVariables.set('accessToken', json.accessToken);"] } }]
+    },
+    {
+      "name": "2 Access Free Model - Allowed for Logged In Users",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+        "url": { "raw": "{{baseUrl}}/api/ai/free-model", "host": ["{{baseUrl}}"], "path": ["api", "ai", "free-model"] }
+      }
+    },
+    {
+      "name": "3 Access Premium Model as Free User - Denied 403",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+        "url": { "raw": "{{baseUrl}}/api/ai/premium-model", "host": ["{{baseUrl}}"], "path": ["api", "ai", "premium-model"] }
+      }
+    },
+    {
+      "name": "4 Refresh Access Token using Cookie",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": { "raw": "{{baseUrl}}/api/auth/refresh", "host": ["{{baseUrl}}"], "path": ["api", "auth", "refresh"] }
+      },
+      "event": [{ "listen": "test", "script": { "exec": ["const json = pm.response.json();", "if (json.accessToken) pm.collectionVariables.set('accessToken', json.accessToken);"] } }]
+    },
+    {
+      "name": "5 Login - Premium User",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"email\": \"premium@aigenius.com\",\n  \"password\": \"Premium@123\"\n}" },
+        "url": { "raw": "{{baseUrl}}/api/auth/login", "host": ["{{baseUrl}}"], "path": ["api", "auth", "login"] }
+      },
+      "event": [{ "listen": "test", "script": { "exec": ["const json = pm.response.json();", "if (json.accessToken) pm.collectionVariables.set('accessToken', json.accessToken);"] } }]
+    },
+    {
+      "name": "6 Premium Model as Premium User - Allowed",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+        "url": { "raw": "{{baseUrl}}/api/ai/premium-model", "host": ["{{baseUrl}}"], "path": ["api", "ai", "premium-model"] }
+      }
+    },
+    {
+      "name": "7 Purge Cache as Premium User - Denied 403",
+      "request": {
+        "method": "DELETE",
+        "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+        "url": { "raw": "{{baseUrl}}/api/ai/purge-cache", "host": ["{{baseUrl}}"], "path": ["api", "ai", "purge-cache"] }
+      }
+    },
+    {
+      "name": "8 Login - Admin",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"email\": \"admin@aigenius.com\",\n  \"password\": \"Admin@123\"\n}" },
+        "url": { "raw": "{{baseUrl}}/api/auth/login", "host": ["{{baseUrl}}"], "path": ["api", "auth", "login"] }
+      },
+      "event": [{ "listen": "test", "script": { "exec": ["const json = pm.response.json();", "if (json.accessToken) pm.collectionVariables.set('accessToken', json.accessToken);"] } }]
+    },
+    {
+      "name": "9 Purge Cache as Admin - Allowed",
+      "request": {
+        "method": "DELETE",
+        "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+        "url": { "raw": "{{baseUrl}}/api/ai/purge-cache", "host": ["{{baseUrl}}"], "path": ["api", "ai", "purge-cache"] }
+      }
+    },
+    {
+      "name": "10 Logout",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": { "raw": "{{baseUrl}}/api/auth/logout", "host": ["{{baseUrl}}"], "path": ["api", "auth", "logout"] }
+      }
+    }
+  ]
+}
